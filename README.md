@@ -117,6 +117,22 @@ git push origin main  # gh-pages serves from root
 
 → [`hw/README.md`](hw/README.md)
 
+### engineering — `engineering/`
+
+| doc | scope |
+|-----|-------|
+| URS-001 | user requirements — what it must do |
+| TECH-SPEC-001 | system design — MCU, audio, BLE protocol, power |
+| ARCH-001 | architecture — module boundaries, data flow, state machine |
+| WIRING-001 | schematics — every pin, every wire, every cap |
+| FW-001 | firmware — ESP-IDF, FreeRTOS tasks, C source structure |
+| MECH-001 | mechanical — enclosure, IP54, thermal, mounting |
+| SAFETY-001 | safety — 7 rules, 9 layers, MBTA compliance |
+| BOM-001 | materials — $55 BOM, 45 line items, volume pricing |
+| TEST-001 | test plan — 73 tests, 9 categories, 5 critical safety |
+
+→ [`engineering/README.md`](engineering/README.md)
+
 ---
 
 ## <api>
