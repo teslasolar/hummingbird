@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KONOMI TORI 好みトリ — Hummingbird Translator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🐦 KONOMI TORI <span class="jp">好みトリ</span></h1>
+    <p class="tagline">They've been talking this whole time. We just couldn't hear it.</p>
+  </header>
+
+  <main>
+    <!-- Mic + Spectrogram Row -->
+    <section class="row" id="capture-row">
+      <div class="panel mic-panel">
+        <h2>🎤 Live Mic</h2>
+        <button id="mic-btn" class="btn-primary">Start Listening</button>
+        <div id="mic-status" class="status">Idle</div>
+        <div class="mic-info">
+          <span id="sample-rate">—</span> Hz sample rate<br>
+          <span id="fft-size">4096</span>-point FFT
+        </div>
+      </div>
+      <div class="panel spectrogram-panel">
+        <h2>📊 Spectrogram</h2>
+        <canvas id="spectrogram" width="800" height="300"></canvas>
+        <div class="freq-labels">
+          <span>0 kHz</span>
+          <span class="hf-label">8 kHz</span>
+          <span class="hf-label">16 kHz</span>
+          <span>22 kHz</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model + Classification Row -->
+    <section class="row" id="model-row">
+      <div class="panel model-panel full-width">
+        <h2>🧠 Local Classifier</h2>
+        <div class="model-grid">
+          <div class="model-status">
+            <div>Model: <span id="model-state">Not loaded</span></div>
+            <div>Size: <span id="model-size">—</span></div>
+            <div>Recordings: <span id="recording-count">0</span></div>
+            <button id="load-model-btn" class="btn-secondary">Load Model</button>
+          </div>
+          <div class="classification-output">
+            <div class="classification-card" id="classification">
+              <div class="class-label">Waiting for audio...</div>
+              <div class="class-confidence"></div>
+            </div>
+            <div id="detection-log" class="detection-log"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D Viz + Translation Row -->
+    <section class="row" id="viz-row">
+      <div class="panel viz-panel">
+        <h2>🌐 3D Frequency Landscape</h2>
+        <canvas id="landscape" width="600" height="400"></canvas>
+        <div class="viz-controls">
+          <button id="viz-rotate" class="btn-small">Auto Rotate</button>
+          <button id="viz-reset" class="btn-small">Reset View</button>
+        </div>
+      </div>
+      <div class="panel translation-panel">
+        <h2>💬 Translation</h2>
+        <div id="translation-output" class="translation-output">
+          <div class="translation-placeholder">
+            Start listening to detect hummingbird vocalizations...
+          </div>
+        </div>
+        <div class="species-guess">
+          <h3>Species Guess</h3>
+          <div id="species-guess">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timeline Row -->
+    <section class="row" id="timeline-row">
+      <div class="panel full-width">
+        <h2>📋 Recording Timeline</h2>
+        <canvas id="timeline" width="1200" height="100"></canvas>
+        <div class="timeline-controls">
+          <button id="save-recording" class="btn-secondary" disabled>Save Recording</button>
+          <button id="clear-timeline" class="btn-small">Clear</button>
+          <span id="timeline-info">0 detections</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hardware Row (Phase 3 Preview) -->
+    <section class="row" id="hw-row">
+      <div class="panel full-width hw-panel">
+        <h2>🔌 Hardware Feeder <span class="badge">Phase 3</span></h2>
+        <div class="hw-grid">
+          <div class="hw-status">
+            <div>BLE: <span id="ble-status">Not connected</span></div>
+            <button id="ble-connect" class="btn-secondary">Connect Feeder</button>
+          </div>
+          <div class="hw-controls">
+            <button id="hw-calibrate" class="btn-small" disabled>Calibrate Mic</button>
+            <button id="hw-playback" class="btn-small" disabled>Test Speaker</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>KONOMI TORI 好みトリ — In-browser hummingbird vocalization analyzer</p>
+    <p class="footer-note">All processing runs locally. No audio leaves your device.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="capture.js"></script>
+  <script src="features.js"></script>
+  <script src="model/loader.js"></script>
+  <script src="model/classifier.js"></script>
+  <script src="model/compactor.js"></script>
+  <script src="viz/spectrogram.js"></script>
+  <script src="viz/landscape.js"></script>
+  <script src="viz/timeline.js"></script>
+  <script src="hw/ble.js"></script>
+  <script src="hw/playback.js"></script>
+  <script src="hw/calibrate.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize all modules
+      const capture = new AudioCapture();
+      const spectrogram = new SpectrogramViz('spectrogram');
+      const featureExtractor = new FeatureExtractor();
+      const classifier = new VocalizationClassifier();
+      const compactor = new ModelCompactor();
+      const landscape = new FrequencyLandscape('landscape');
+      const timeline = new RecordingTimeline('timeline');
+      const bleConnection = new BLEFeeder();
+      const playback = new HummingbirdPlayback();
+      const calibrator = new MicCalibrator();
+
+      const micBtn = document.getElementById('mic-btn');
+      const micStatus = document.getElementById('mic-status');
+      const sampleRateEl = document.getElementById('sample-rate');
+      const loadModelBtn = document.getElementById('load-model-btn');
+      const modelStateEl = document.getElementById('model-state');
+      const modelSizeEl = document.getElementById('model-size');
+      const recordingCountEl = document.getElementById('recording-count');
+      const classificationEl = document.getElementById('classification');
+      const detectionLog = document.getElementById('detection-log');
+      const translationOutput = document.getElementById('translation-output');
+      const speciesGuess = document.getElementById('species-guess');
+      const saveBtn = document.getElementById('save-recording');
+      const timelineInfo = document.getElementById('timeline-info');
+
+      let isListening = false;
+      let animFrameId = null;
+      let detectionCount = 0;
+
+      // Mic toggle
+      micBtn.addEventListener('click', async () => {
+        if (!isListening) {
+          try {
+            await capture.start();
+            isListening = true;
+            micBtn.textContent = 'Stop Listening';
+            micBtn.classList.add('active');
+            micStatus.textContent = 'Capturing';
+            micStatus.classList.add('active');
+            sampleRateEl.textContent = capture.sampleRate;
+            saveBtn.disabled = false;
+            startProcessingLoop();
+          } catch (err) {
+            micStatus.textContent = 'Error: ' + err.message;
+          }
+        } else {
+          capture.stop();
+          isListening = false;
+          micBtn.textContent = 'Start Listening';
+          micBtn.classList.remove('active');
+          micStatus.textContent = 'Idle';
+          micStatus.classList.remove('active');
+          if (animFrameId) cancelAnimationFrame(animFrameId);
+        }
+      });
+
+      // Load model
+      loadModelBtn.addEventListener('click', async () => {
+        modelStateEl.textContent = 'Loading...';
+        try {
+          await classifier.load();
+          modelStateEl.textContent = 'Ready';
+          modelSizeEl.textContent = classifier.getModelSize();
+          recordingCountEl.textContent = await compactor.getRecordingCount();
+        } catch (err) {
+          modelStateEl.textContent = 'Error: ' + err.message;
+        }
+      });
+
+      // Main processing loop
+      function startProcessingLoop() {
+        function process() {
+          if (!isListening) return;
+
+          const freqData = capture.getFrequencyData();
+          const timeData = capture.getTimeDomainData();
+
+          // Draw spectrogram
+          spectrogram.draw(freqData, capture.sampleRate);
+
+          // Update 3D landscape
+          landscape.update(freqData, capture.sampleRate);
+
+          // Extract features and classify
+          const features = featureExtractor.extract(freqData, timeData, capture.sampleRate);
+
+          if (features && features.energy > featureExtractor.energyThreshold) {
+            const result = classifier.classify(features);
+
+            if (result && result.confidence > 0.3) {
+              updateClassification(result);
+              updateTranslation(result);
+              timeline.addDetection(result);
+              detectionCount++;
+              timelineInfo.textContent = detectionCount + ' detections';
+
+              // Log detection
+              addDetectionLog(result);
+
+              // Self-compacting cycle
+              compactor.addRecording(features, result);
+              recordingCountEl.textContent = compactor.recordingCount;
+            }
+          }
+
+          // Update timeline
+          timeline.draw();
+
+          animFrameId = requestAnimationFrame(process);
+        }
+        process();
+      }
+
+      function updateClassification(result) {
+        classificationEl.innerHTML = `
+          <div class="class-label">${result.category}</div>
+          <div class="class-confidence">
+            <div class="confidence-bar" style="width: ${result.confidence * 100}%"></div>
+            <span>${(result.confidence * 100).toFixed(1)}%</span>
+          </div>
+          <div class="class-pattern">${result.pattern || ''}</div>
+        `;
+      }
+
+      function updateTranslation(result) {
+        const translations = {
+          territory: '⚔️ "This is MY feeder. Back off."',
+          courtship: '💜 "Look at my throat. Look at these colors."',
+          alarm: '⚠️ "Danger! Everyone scatter!"',
+          feeding: '🌺 "Food source here. Approach safe."',
+          chick_begging: '🍼 "Feed me! Feed me! Feed me!"',
+          chase: '💨 "Get OUT of here!"',
+          contact: '👋 "I\'m here. You there?"',
+          unknown: '❓ Unknown vocalization'
+        };
+
+        const translation = translations[result.category] || translations.unknown;
+        translationOutput.innerHTML = `
+          <div class="translation-entry">
+            <div class="translation-text">${translation}</div>
+            <div class="translation-meta">
+              ${result.species ? result.species : 'Unknown species'} •
+              ${result.frequency ? (result.frequency / 1000).toFixed(1) + ' kHz' : ''} •
+              ${new Date().toLocaleTimeString()}
+            </div>
+          </div>
+        ` + translationOutput.innerHTML;
+
+        if (result.species) {
+          speciesGuess.textContent = result.species;
+        }
+      }
+
+      function addDetectionLog(result) {
+        const entry = document.createElement('div');
+        entry.className = 'log-entry';
+        entry.textContent = `${new Date().toLocaleTimeString()} — ${result.category} (${(result.confidence * 100).toFixed(0)}%)`;
+        detectionLog.prepend(entry);
+        // Keep last 20 entries
+        while (detectionLog.children.length > 20) {
+          detectionLog.removeChild(detectionLog.lastChild);
+        }
+      }
+
+      // Save recording
+      saveBtn.addEventListener('click', async () => {
+        const count = await compactor.saveToIndexedDB();
+        saveBtn.textContent = `Saved (${count})`;
+        setTimeout(() => { saveBtn.textContent = 'Save Recording'; }, 2000);
+      });
+
+      // 3D viz controls
+      document.getElementById('viz-rotate').addEventListener('click', () => {
+        landscape.toggleAutoRotate();
+      });
+      document.getElementById('viz-reset').addEventListener('click', () => {
+        landscape.resetView();
+      });
+
+      // BLE controls
+      document.getElementById('ble-connect').addEventListener('click', async () => {
+        const bleStatus = document.getElementById('ble-status');
+        try {
+          bleStatus.textContent = 'Scanning...';
+          await bleConnection.connect();
+          bleStatus.textContent = 'Connected';
+          document.getElementById('hw-calibrate').disabled = false;
+          document.getElementById('hw-playback').disabled = false;
+        } catch (err) {
+          bleStatus.textContent = 'Error: ' + err.message;
+        }
+      });
+
+      document.getElementById('hw-calibrate').addEventListener('click', () => {
+        calibrator.run(bleConnection);
+      });
+
+      document.getElementById('hw-playback').addEventListener('click', () => {
+        playback.testTone(bleConnection);
+      });
+
+      // Clear timeline
+      document.getElementById('clear-timeline').addEventListener('click', () => {
+        timeline.clear();
+        detectionCount = 0;
+        timelineInfo.textContent = '0 detections';
+      });
+
+      // Auto-load model on start
+      classifier.load().then(() => {
+        modelStateEl.textContent = 'Ready';
+        modelSizeEl.textContent = classifier.getModelSize();
+      }).catch(() => {
+        modelStateEl.textContent = 'Click Load to initialize';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+{
+  "syllable_types": [
+    {
+      "id": "chirp",
+      "description": "Short, sharp frequency-modulated call",
+      "duration_ms": [30, 80],
+      "freq_range": [2000, 10000],
+      "contour": "descending",
+      "energy_profile": "attack-decay",
+      "common_in": ["ruby_throated", "annas", "rufous", "black_chinned"]
+    },
+    {
+      "id": "chip",
+      "description": "Very brief contact or alarm note",
+      "duration_ms": [10, 40],
+      "freq_range": [3000, 8000],
+      "contour": "flat",
+      "energy_profile": "impulse",
+      "common_in": ["ruby_throated", "rufous", "broad_tailed", "allens"]
+    },
+    {
+      "id": "buzz",
+      "description": "Rapid frequency oscillation, territorial",
+      "duration_ms": [50, 200],
+      "freq_range": [2000, 12000],
+      "contour": "oscillating",
+      "energy_profile": "sustained",
+      "common_in": ["annas", "rufous", "allens"]
+    },
+    {
+      "id": "trill",
+      "description": "Rapid repetition of similar notes",
+      "duration_ms": [100, 500],
+      "freq_range": [3000, 9000],
+      "contour": "repeating",
+      "energy_profile": "pulsed",
+      "common_in": ["annas", "calliope", "broad_tailed"]
+    },
+    {
+      "id": "whistle",
+      "description": "Pure-tone sustained note",
+      "duration_ms": [80, 300],
+      "freq_range": [3000, 8000],
+      "contour": "flat_or_ascending",
+      "energy_profile": "sustained",
+      "common_in": ["costas"]
+    },
+    {
+      "id": "hf_syllable",
+      "description": "High-frequency syllable above 9kHz",
+      "duration_ms": [40, 100],
+      "freq_range": [9000, 15000],
+      "contour": "variable",
+      "energy_profile": "attack-sustain",
+      "common_in": ["ecuadorian_hillstar", "black_jacobin"]
+    },
+    {
+      "id": "triplet",
+      "description": "Stereotyped group of 3 syllables (~60ms each)",
+      "duration_ms": [150, 250],
+      "freq_range": [9000, 14000],
+      "contour": "three_peaks",
+      "energy_profile": "pulsed_3",
+      "common_in": ["ecuadorian_hillstar"],
+      "reference": "Duque et al. 2018"
+    },
+    {
+      "id": "wing_trill",
+      "description": "Mechanical sound from modified tail feathers",
+      "duration_ms": [50, 200],
+      "freq_range": [4000, 8000],
+      "contour": "broadband",
+      "energy_profile": "sustained",
+      "common_in": ["broad_tailed"],
+      "notes": "Not a vocalization — produced mechanically by air through feathers"
+    }
+  ],
+  "vocalization_contexts": {
+    "territory": {
+      "typical_syllables": ["chirp", "buzz", "chip"],
+      "repetition": "rapid, repeated",
+      "amplitude": "high",
+      "description": "Defending territory from intruders. Often accompanied by dive displays."
+    },
+    "courtship": {
+      "typical_syllables": ["trill", "whistle", "buzz", "hf_syllable"],
+      "repetition": "complex sequence",
+      "amplitude": "moderate to high",
+      "description": "Male display to female. Often with throat gorget inflation and iridescent waves."
+    },
+    "alarm": {
+      "typical_syllables": ["chip"],
+      "repetition": "single or rapid burst",
+      "amplitude": "high",
+      "description": "Predator detection. Sharp, attention-getting."
+    },
+    "feeding": {
+      "typical_syllables": ["chip", "chirp"],
+      "repetition": "occasional, soft",
+      "amplitude": "low",
+      "description": "Near food sources. Soft contact-type calls."
+    },
+    "chick_begging": {
+      "typical_syllables": ["chirp"],
+      "repetition": "continuous, rapid",
+      "amplitude": "moderate",
+      "description": "Nestling hunger calls. Higher pitch than adult."
+    },
+    "chase": {
+      "typical_syllables": ["buzz", "chip"],
+      "repetition": "rapid, aggressive",
+      "amplitude": "high",
+      "description": "Active territorial pursuit. Combined with wing sounds."
+    },
+    "contact": {
+      "typical_syllables": ["chip"],
+      "repetition": "single, infrequent",
+      "amplitude": "low",
+      "description": "Presence signal. 'I am here.'"
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "version": "1.0.0",
+  "description": "Base vocabulary for hummingbird vocalization classification",
+  "categories": [
+    "territory",
+    "courtship",
+    "alarm",
+    "feeding",
+    "chick_begging",
+    "chase",
+    "contact",
+    "unknown"
+  ],
+  "feature_ranges": {
+    "fundamental_freq": { "min": 2000, "max": 16000, "unit": "Hz" },
+    "duration_ms": { "min": 10, "max": 500, "unit": "ms" },
+    "syllable_count": { "min": 1, "max": 20 },
+    "spectral_centroid": { "min": 2000, "max": 16000, "unit": "Hz" },
+    "spectral_bandwidth": { "min": 200, "max": 5000, "unit": "Hz" },
+    "peak_amplitude": { "min": 0, "max": 255 },
+    "energy": { "min": 0, "max": 255 }
+  },
+  "classification_rules": [
+    {
+      "category": "territory",
+      "conditions": {
+        "pattern": ["chirp", "buzz"],
+        "syllable_count_min": 3,
+        "energy_min": 40,
+        "duration_ms_min": 100
+      },
+      "weight": 1.0
+    },
+    {
+      "category": "courtship",
+      "conditions": {
+        "pattern": ["trill", "triplet"],
+        "syllable_count_min": 5,
+        "freq_min": 5000,
+        "duration_ms_min": 200
+      },
+      "weight": 1.0
+    },
+    {
+      "category": "alarm",
+      "conditions": {
+        "pattern": ["chirp"],
+        "syllable_count_max": 3,
+        "energy_min": 50,
+        "duration_ms_max": 80
+      },
+      "weight": 1.2
+    },
+    {
+      "category": "feeding",
+      "conditions": {
+        "pattern": ["chirp"],
+        "energy_max": 30,
+        "duration_ms_max": 60
+      },
+      "weight": 0.8
+    },
+    {
+      "category": "chick_begging",
+      "conditions": {
+        "pattern": ["chirp"],
+        "freq_min": 6000,
+        "syllable_count_min": 5,
+        "energy_min": 25
+      },
+      "weight": 0.9
+    },
+    {
+      "category": "chase",
+      "conditions": {
+        "pattern": ["buzz"],
+        "energy_min": 45,
+        "duration_ms_min": 80,
+        "spectral_bandwidth_min": 2000
+      },
+      "weight": 1.1
+    },
+    {
+      "category": "contact",
+      "conditions": {
+        "pattern": ["chirp"],
+        "syllable_count_max": 2,
+        "energy_max": 25,
+        "duration_ms_max": 50
+      },
+      "weight": 0.7
+    }
+  ],
+  "species_signatures": {
+    "ruby_throated": {
+      "freq_center": 5000,
+      "freq_spread": 2000,
+      "dominant_pattern": "chirp"
+    },
+    "annas": {
+      "freq_center": 6000,
+      "freq_spread": 3000,
+      "dominant_pattern": "song"
+    },
+    "rufous": {
+      "freq_center": 6500,
+      "freq_spread": 2500,
+      "dominant_pattern": "chip"
+    },
+    "black_chinned": {
+      "freq_center": 4500,
+      "freq_spread": 1500,
+      "dominant_pattern": "chip"
+    },
+    "broad_tailed": {
+      "freq_center": 5000,
+      "freq_spread": 2000,
+      "dominant_pattern": "chip"
+    },
+    "calliope": {
+      "freq_center": 4000,
+      "freq_spread": 1500,
+      "dominant_pattern": "chip"
+    },
+    "costas": {
+      "freq_center": 5000,
+      "freq_spread": 2000,
+      "dominant_pattern": "whistle"
+    },
+    "ecuadorian_hillstar": {
+      "freq_center": 13400,
+      "freq_spread": 2000,
+      "dominant_pattern": "triplet"
+    },
+    "black_jacobin": {
+      "freq_center": 12000,
+      "freq_spread": 2000,
+      "dominant_pattern": "hf_song"
+    }
+  }
+}

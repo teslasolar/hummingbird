@@ -1,0 +1,130 @@
+{
+  "species": [
+    {
+      "id": "ruby_throated",
+      "name": "Ruby-throated Hummingbird",
+      "scientific": "Archilochus colubris",
+      "range": "Eastern North America",
+      "freq_min": 2000,
+      "freq_max": 8000,
+      "call_types": ["chirp", "chip"],
+      "notes": "Most common eastern NA species. Chirps and chips in 2-8kHz range.",
+      "weight_g": 3.1,
+      "wing_beats_sec": 53
+    },
+    {
+      "id": "annas",
+      "name": "Anna's Hummingbird",
+      "scientific": "Calypte anna",
+      "range": "Western North America",
+      "freq_min": 2000,
+      "freq_max": 10000,
+      "call_types": ["chirp", "song", "buzz"],
+      "notes": "Complex song with multiple syllable types. Year-round resident on West Coast.",
+      "weight_g": 4.3,
+      "wing_beats_sec": 40
+    },
+    {
+      "id": "rufous",
+      "name": "Rufous Hummingbird",
+      "scientific": "Selasphorus rufus",
+      "range": "Western North America",
+      "freq_min": 3000,
+      "freq_max": 10000,
+      "call_types": ["chip", "chase_call", "buzz"],
+      "notes": "Extremely aggressive and territorial. Sharp aggressive chips.",
+      "weight_g": 3.4,
+      "wing_beats_sec": 52
+    },
+    {
+      "id": "black_chinned",
+      "name": "Black-chinned Hummingbird",
+      "scientific": "Archilochus alexandri",
+      "range": "Western North America",
+      "freq_min": 2000,
+      "freq_max": 7000,
+      "call_types": ["chip", "soft_call"],
+      "notes": "Soft chips. Western counterpart to Ruby-throated.",
+      "weight_g": 3.1,
+      "wing_beats_sec": 48
+    },
+    {
+      "id": "broad_tailed",
+      "name": "Broad-tailed Hummingbird",
+      "scientific": "Selasphorus platycercus",
+      "range": "Mountain West",
+      "freq_min": 2000,
+      "freq_max": 8000,
+      "call_types": ["chip", "wing_trill"],
+      "notes": "Distinctive metallic wing trill produced by modified outer tail feathers.",
+      "weight_g": 3.6,
+      "wing_beats_sec": 50
+    },
+    {
+      "id": "allens",
+      "name": "Allen's Hummingbird",
+      "scientific": "Selasphorus sasin",
+      "range": "California coast",
+      "freq_min": 3000,
+      "freq_max": 9000,
+      "call_types": ["chip", "buzz", "chase_call"],
+      "notes": "Similar to Rufous. Hard to distinguish by call alone.",
+      "weight_g": 3.1,
+      "wing_beats_sec": 50
+    },
+    {
+      "id": "calliope",
+      "name": "Calliope Hummingbird",
+      "scientific": "Selasphorus calliope",
+      "range": "Pacific Northwest",
+      "freq_min": 2000,
+      "freq_max": 6000,
+      "call_types": ["chip", "soft_trill"],
+      "notes": "Smallest bird in North America. Soft, high-pitched calls.",
+      "weight_g": 2.5,
+      "wing_beats_sec": 80
+    },
+    {
+      "id": "costas",
+      "name": "Costa's Hummingbird",
+      "scientific": "Calypte costae",
+      "range": "Southwest desert",
+      "freq_min": 2000,
+      "freq_max": 8000,
+      "call_types": ["whistle", "chip", "ting"],
+      "notes": "Whistle-like calls. Desert specialist with purple gorget.",
+      "weight_g": 3.1,
+      "wing_beats_sec": 50
+    },
+    {
+      "id": "ecuadorian_hillstar",
+      "name": "Ecuadorian Hillstar",
+      "scientific": "Oreotrochilus chimborazo",
+      "range": "Andes, Ecuador",
+      "freq_min": 10000,
+      "freq_max": 15000,
+      "call_types": ["hf_song", "hf_chirp"],
+      "notes": "Highest known bird vocalization: F0 = 13.4 kHz. Evolved for private HF channel.",
+      "weight_g": 8.0,
+      "wing_beats_sec": 36
+    },
+    {
+      "id": "black_jacobin",
+      "name": "Black Jacobin",
+      "scientific": "Florisuga fusca",
+      "range": "SE Brazil",
+      "freq_min": 10000,
+      "freq_max": 14000,
+      "call_types": ["hf_song", "ultrasonic"],
+      "notes": "Vocalizes 10-14kHz with harmonics reaching 80kHz (ultrasonic). Discovered by Olson et al. 2018.",
+      "weight_g": 7.5,
+      "wing_beats_sec": 40
+    }
+  ],
+  "frequency_bands": {
+    "sub_bird": { "min": 0, "max": 2000, "label": "Below bird vocalization range" },
+    "normal_bird": { "min": 2000, "max": 8000, "label": "Standard bird vocalization range" },
+    "hummingbird_hf": { "min": 8000, "max": 16000, "label": "Hummingbird high-frequency range" },
+    "ultrasonic": { "min": 16000, "max": 80000, "label": "Ultrasonic (beyond mic capture)" }
+  }
+}
